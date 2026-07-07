@@ -1,0 +1,141 @@
+<mujoco model="ur5e drawing studio">
+  <!--
+    UR5e "drawing robot" scene, modeled after a real lab setup:
+    - light wood-plank floor, white walls with wooden skirting
+    - slatted aluminum platform, robot bolted on top of it
+    - UR control box + teach pendant on the floor, cable run to the arm
+    - plywood board with a sheet of paper taped down (red tape) in front of the robot
+    - pen tool mounted on the flange (defined in ur5e_pen.xml)
+
+    Trick: the robot's base sits at the world origin (untouched Menagerie file),
+    so the FLOOR is lowered to z = -0.10 and the 0.10 m tall platform is placed
+    on it. The platform top is therefore exactly at z = 0, right under the base.
+    Paper top surface: z = 0.019.
+  -->
+  <include file="ur5e_pen.xml"/>
+
+  <statistic center="0.5 0 0.25" extent="1.4"/>
+
+  <visual>
+    <headlight diffuse="0.5 0.5 0.5" ambient="0.32 0.32 0.34" specular="0.05 0.05 0.05"/>
+    <rgba haze="0.95 0.95 0.96 1"/>
+    <global azimuth="150" elevation="-20" offwidth="1920" offheight="1088"/>
+    <quality shadowsize="8192"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.96 0.96 0.97" rgb2="0.80 0.82 0.85"
+      width="512" height="3072"/>
+    <!-- stretched checker = wood planks: two similar light tones + darker seam lines -->
+    <texture type="2d" name="plank" builtin="checker" mark="edge" rgb1="0.87 0.83 0.76"
+      rgb2="0.84 0.80 0.72" markrgb="0.74 0.70 0.62" width="600" height="600"/>
+    <material name="plank" texture="plank" texuniform="true" texrepeat="0.8 5" reflectance="0.10"/>
+
+    <material name="alu_slat" rgba="0.71 0.71 0.69 1" specular="0.7" shininess="0.55" reflectance="0.20"/>
+    <material name="alu_base" rgba="0.45 0.45 0.44 1" specular="0.4" shininess="0.3"/>
+    <material name="wall_paint" rgba="0.93 0.92 0.90 1" specular="0.05" shininess="0.05"/>
+    <material name="wall_pink" rgba="0.93 0.88 0.87 1" specular="0.05" shininess="0.05"/>
+    <material name="skirting" rgba="0.62 0.47 0.32 1" specular="0.2" shininess="0.2"/>
+    <material name="ctrl_gray" rgba="0.38 0.36 0.34 1" specular="0.3" shininess="0.3"/>
+    <material name="dark_vent" rgba="0.16 0.16 0.16 1"/>
+    <material name="pendant" rgba="0.30 0.29 0.28 1" specular="0.3" shininess="0.4"/>
+    <material name="screen" rgba="0.05 0.06 0.08 1" specular="0.8" shininess="0.8" reflectance="0.3"/>
+    <material name="cable" rgba="0.05 0.05 0.05 1" specular="0.3" shininess="0.5"/>
+    <material name="plywood" rgba="0.76 0.62 0.42 1" specular="0.1" shininess="0.1"/>
+    <material name="paper" rgba="0.98 0.98 0.97 1" specular="0.05" shininess="0.05"/>
+    <material name="red_tape" rgba="0.82 0.08 0.07 1" specular="0.2" shininess="0.3"/>
+    <material name="rug" rgba="0.55 0.44 0.30 1" specular="0.02" shininess="0.02"/>
+  </asset>
+
+  <default>
+    <!-- decoration: visible, no collision -->
+    <default class="deco">
+      <geom contype="0" conaffinity="0" group="1"/>
+    </default>
+    <!-- simple invisible colliders (group 3 is hidden by default in the viewer) -->
+    <default class="col">
+      <geom group="3"/>
+    </default>
+  </default>
+
+  <worldbody>
+    <light name="hall_sun" directional="true" pos="0 0 2.8" dir="0.25 0.3 -1"
+      diffuse="0.40 0.40 0.40" specular="0.1 0.1 0.1" castshadow="true"/>
+    <light name="fill" pos="1.8 -2.0 2.4" dir="-0.5 0.7 -0.9" diffuse="0.35 0.35 0.35"
+      specular="0.05 0.05 0.05" castshadow="false"/>
+
+    <!-- floor lowered by the platform height so the robot base lands at z=0 -->
+    <geom name="floor" pos="0 0 -0.1" type="plane" size="0 0 0.05" material="plank"/>
+
+    <!-- ================= room shell (9 m x 7 m) ================= -->
+    <geom class="deco" name="wall_n" type="box" pos="0.75 3.5 1.35" size="4.5 0.04 1.45" material="wall_paint"/>
+    <geom class="deco" name="wall_s" type="box" pos="0.75 -3.5 1.35" size="4.5 0.04 1.45" material="wall_paint"/>
+    <geom class="deco" name="wall_e" type="box" pos="5.25 0 1.35" size="0.04 3.5 1.45" material="wall_paint"/>
+    <geom class="deco" name="wall_w" type="box" pos="-3.75 0 1.35" size="0.04 3.5 1.45" material="wall_pink"/>
+    <geom class="deco" name="skirt_n" type="box" pos="0.75 3.46 -0.06" size="4.5 0.015 0.04" material="skirting"/>
+    <geom class="deco" name="skirt_s" type="box" pos="0.75 -3.46 -0.06" size="4.5 0.015 0.04" material="skirting"/>
+    <geom class="deco" name="skirt_e" type="box" pos="5.21 0 -0.06" size="0.015 3.5 0.04" material="skirting"/>
+    <geom class="deco" name="skirt_w" type="box" pos="-3.71 0 -0.06" size="0.015 3.5 0.04" material="skirting"/>
+
+    <!-- brown mat behind the platform, like in the photo -->
+    <geom class="deco" name="mat" type="box" pos="0.75 0.95 -0.0985" size="1.05 0.42 0.0015" material="rug"/>
+
+    <!-- ================= slatted aluminum platform =================
+         2.0 x 0.6 x 0.1 m, top at z=0. One invisible box does the collision;
+         the visible base + 39 fins are decoration only. -->
+    <body name="platform" pos="0.75 0 0">
+      <geom class="col" name="platform_col" type="box" pos="0 0 -0.05" size="1.0 0.30 0.05"/>
+      <geom class="deco" name="platform_base" type="box" pos="0 0 -0.053" size="1.0 0.30 0.047" material="alu_base"/>
+      <geom class="deco" name="platform_end_a" type="box" pos="-0.997 0 -0.05" size="0.003 0.30 0.05" material="alu_base"/>
+      <geom class="deco" name="platform_end_b" type="box" pos="0.997 0 -0.05" size="0.003 0.30 0.05" material="alu_base"/>
+      <replicate count="39" offset="0 0.0155 0">
+        <geom class="deco" type="box" pos="0 -0.2945 -0.005" size="1.0 0.005 0.005" material="alu_slat"/>
+      </replicate>
+    </body>
+
+    <!-- ================= drawing board on the platform ================= -->
+    <body name="board" pos="0.50 0 0">
+      <geom name="board_ply" type="box" pos="0 0 0.009" size="0.26 0.19 0.009" material="plywood"/>
+      <geom class="deco" name="paper" type="box" pos="0 0 0.0185" size="0.21 0.1485 0.0005" material="paper"/>
+      <geom class="deco" name="tape_a" type="box" pos="-0.195 0 0.0192" size="0.028 0.16 0.0004" material="red_tape"/>
+      <geom class="deco" name="tape_b" type="box" pos="0.195 0 0.0192" size="0.028 0.16 0.0004" material="red_tape"/>
+      <site name="paper_center" pos="0 0 0.019" size="0.002" rgba="0 0 0 0"/>
+    </body>
+
+    <!-- ================= UR control box + teach pendant ================= -->
+    <body name="control_box" pos="0.05 0.82 -0.1" euler="0 0 -0.25">
+      <geom class="deco" name="cb_body" type="box" pos="0 0 0.145" size="0.225 0.155 0.145" material="ctrl_gray"/>
+      <geom class="deco" name="cb_foot_a" type="box" pos="-0.18 0 0.015" size="0.02 0.14 0.015" material="dark_vent"/>
+      <geom class="deco" name="cb_foot_b" type="box" pos="0.18 0 0.015" size="0.02 0.14 0.015" material="dark_vent"/>
+      <geom class="deco" name="cb_vent" type="box" pos="0.16 -0.156 0.20" size="0.045 0.002 0.05" material="dark_vent"/>
+      <geom class="deco" name="cb_handle_a" type="box" pos="-0.035 0 0.30" size="0.008 0.02 0.012" material="dark_vent"/>
+      <geom class="deco" name="cb_handle_b" type="box" pos="0.035 0 0.30" size="0.008 0.02 0.012" material="dark_vent"/>
+      <geom class="deco" name="cb_handle" type="box" pos="0 0 0.312" size="0.05 0.018 0.007" material="dark_vent"/>
+      <!-- teach pendant leaning on the front face -->
+      <body name="pendant" pos="0 -0.185 0.13" euler="1.25 0 0">
+        <geom class="deco" name="tp_body" type="box" pos="0 0 0" size="0.105 0.145 0.014" material="pendant"/>
+        <geom class="deco" name="tp_screen" type="box" pos="0 -0.01 0.0145" size="0.085 0.105 0.001" material="screen"/>
+        <geom class="deco" name="tp_estop" type="cylinder" pos="0.0 0.125 0.018" size="0.016 0.006" rgba="0.75 0.05 0.05 1"/>
+        <geom class="deco" name="tp_estop_ring" type="cylinder" pos="0.0 0.125 0.014" size="0.022 0.003" rgba="0.9 0.85 0.2 1"/>
+      </body>
+    </body>
+
+    <!-- cable run: control box -> floor -> up the platform to the robot base -->
+    <geom class="deco" name="cable_1" type="capsule" fromto="0.02 0.66 -0.093  -0.15 0.45 -0.093" size="0.007" material="cable"/>
+    <geom class="deco" name="cable_2" type="capsule" fromto="-0.15 0.45 -0.093  -0.05 0.34 -0.093" size="0.007" material="cable"/>
+    <geom class="deco" name="cable_3" type="capsule" fromto="-0.05 0.34 -0.093  0.02 0.31 -0.05" size="0.007" material="cable"/>
+    <geom class="deco" name="cable_4" type="capsule" fromto="0.02 0.31 -0.05  0.05 0.29 0.005" size="0.007" material="cable"/>
+    <geom class="deco" name="cable_5" type="capsule" fromto="0.05 0.29 0.005  0.06 0.12 0.005" size="0.007" material="cable"/>
+    <!-- a loose coil of cable on the floor, like in the photo -->
+    <geom class="deco" name="coil_1" type="capsule" fromto="0.30 0.55 -0.094  0.45 0.48 -0.094" size="0.0065" material="cable"/>
+    <geom class="deco" name="coil_2" type="capsule" fromto="0.45 0.48 -0.094  0.38 0.38 -0.094" size="0.0065" material="cable"/>
+    <geom class="deco" name="coil_3" type="capsule" fromto="0.38 0.38 -0.094  0.24 0.44 -0.094" size="0.0065" material="cable"/>
+    <geom class="deco" name="coil_4" type="capsule" fromto="0.24 0.44 -0.094  0.30 0.55 -0.094" size="0.0065" material="cable"/>
+
+    <!-- ================= cameras ================= -->
+    <camera name="hall" pos="2.7 -1.9 0.85" mode="targetbody" target="board"/>
+    <camera name="closeup" pos="1.05 -0.62 0.45" mode="targetbody" target="board"/>
+    <camera name="top" pos="0.53 -0.03 1.25" mode="targetbody" target="board"/>
+    <camera name="from_pendant" pos="-0.6 1.4 0.55" mode="targetbody" target="board"/>
+  </worldbody>
+</mujoco>

@@ -1,0 +1,27 @@
+# --- ROS 2 / colcon build artifacts ---
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# --- MuJoCo / render scratch (keep the showcase word_*.png at repo root) ---
+*.mp4
