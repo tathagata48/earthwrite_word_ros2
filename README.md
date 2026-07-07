@@ -1,5 +1,10 @@
 # EarthWrite — UR5e Word Writer ✍️🤖
 
+[![CI](https://github.com/tathagata48/earthwrite_word_ros2/actions/workflows/ci.yml/badge.svg)](https://github.com/tathagata48/earthwrite_word_ros2/actions/workflows/ci.yml)
+[![ROS 2 Humble](https://img.shields.io/badge/ROS%202-Humble-22314E?logo=ros)](https://docs.ros.org/en/humble/)
+[![MuJoCo](https://img.shields.io/badge/MuJoCo-sim-informational)](https://mujoco.org/)
+[![License: BSD-3-Clause](https://img.shields.io/badge/License-BSD--3--Clause-blue.svg)](LICENSE)
+
 A **Universal Robots UR5e** arm writes any word you choose (1–6 letters, A–Z)
 with a pen — driven by **ROS 2 Humble**. The exact same code runs in a
 **MuJoCo** physics simulation and on the **real robot in the lab**: the only
@@ -10,6 +15,9 @@ things that change on lab day are launch arguments, never source code.
 > `scaled_joint_trajectory_controller`. Sim → lab is a one-flag switch:
 > `sim:=true` → `sim:=false robot_ip:=… z_offset:=…`.
 
+<p align="center">
+  <img src="docs/demo.gif" width="80%" alt="UR5e writing HELLO, ITMO and ROBOT in the MuJoCo scene"/>
+</p>
 <p align="center">
   <img src="word_HELLO_top.png" width="45%" alt="HELLO — top view"/>
   <img src="word_ROBOT_closeup.png" width="45%" alt="ROBOT — close-up"/>

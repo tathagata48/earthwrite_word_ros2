@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  colcon-build:
+    name: ROS 2 Humble build
+    runs-on: ubuntu-latest
+    container:
+      image: ros:humble-ros-base
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve ROS dependencies
+        shell: bash
+        run: |
+          apt-get update
+          rosdep update --rosdistro humble
+          rosdep install --from-paths ros2_ws/src --ignore-src -r -y
+
+      - name: colcon build
+        shell: bash
+        run: |
+          source /opt/ros/humble/setup.bash
+          cd ros2_ws
+          colcon build --symlink-install --event-handlers console_direct+
+
+      - name: colcon test
+        shell: bash
+        run: |
+          source /opt/ros/humble/setup.bash
+          source ros2_ws/install/setup.bash
+          cd ros2_ws
+          colcon test --packages-select earthwrite_ur_draw --return-code-on-test-failure
+          colcon test-result --verbose
+
+  python-lint:
+    name: Python checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install flake8
+        run: python -m pip install --upgrade pip flake8
+
+      - name: Byte-compile all Python (syntax gate)
+        run: |
+          python -m compileall -q \
+            ros2_ws/src preview_word.py draw_real_rtde.py make_demo_gif.py
+
+      - name: flake8 — fail only on real errors
+        run: |
+          flake8 ros2_ws/src preview_word.py draw_real_rtde.py \
+            --count --select=E9,F63,F7,F82 --show-source --statistics
+
+      - name: flake8 — style report (non-blocking)
+        run: |
+          flake8 ros2_ws/src --count --max-line-length=100 \
+            --extend-ignore=E501,W503,E203 --exit-zero --statistics
