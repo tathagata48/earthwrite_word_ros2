@@ -89,7 +89,7 @@ ros2 launch earthwrite_ur_draw draw.launch.py sim:=true interactive:=true \
   model_path:=$EW/ur5e_pen.xml scene_path:=$EW/scene_drawing.xml
 ```
 
-## On the real robot (lab day)
+## On the real robot
 
 ```bash
 # dry run — the whole word is traced 5 cm ABOVE the paper first
