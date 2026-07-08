@@ -8,7 +8,7 @@
 A **Universal Robots UR5e** arm writes any word you choose (1–6 letters, A–Z)
 with a pen — driven by **ROS 2 Humble**. The exact same code runs in a
 **MuJoCo** physics simulation and on the **real robot in the lab**: the only
-things that change on lab day are launch arguments, never source code.
+things that change on real robot are launch arguments, never source code.
 
 > The MuJoCo `sim_node` and the real UR driver both publish `/joint_states`
 > and both accept `FollowJointTrajectory` on the
